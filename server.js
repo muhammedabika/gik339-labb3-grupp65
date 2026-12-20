@@ -33,12 +33,20 @@ const tasks = []; // ändra inte namnet på denna variabel
  * Servern ska köras på porten lagrad i den *befintliga* variabeln PORT
  * Konfigurera servern så att den kan ta emot data i JSON-format.
  * Skriv din kod här nedanför: ** */
+const express = require('express');
+const app = express();
+
+app.use(express.json());
+app.listen(PORT);
 
 /* ** Uppgift 2:
  * Skapa endpointen GET /tasks.
  * Svaret ska bestå av hela tasks-arrayen, dvs. *alla* tasks.
  *
  * Skriv din kod här nedanför: ** */
+app.get('/tasks', (req, res) => {
+  res.json(tasks);
+});
 
 /* ** Uppgift 3:
  * Skapa endpointen POST /tasks. Den ska simulera att en ny uppgift (task) skapas,
@@ -52,6 +60,21 @@ const tasks = []; // ändra inte namnet på denna variabel
  * Annars ska servern svara med den skapade uppgiften och en statuskod som visar att något har skapats.
  *
  * Skriv din kod här nedanför: ** */
+app.post('/tasks', (req, res) => {
+  if (!req.body.title) {
+    return res.sendStatus(422);
+  }
+
+  const task = {
+    id: nextId(),
+    title: req.body.title,
+    dueDate: req.body.dueDate,
+    done: false
+  };
+
+  tasks.push(task);
+  res.status(201).json(task);
+});
 
 /* ** Uppgift 4:
  * Skapa en GET-endpoint för att hämta *en* task.
@@ -59,3 +82,12 @@ const tasks = []; // ändra inte namnet på denna variabel
  * Servern ska svara med den task som hittas, eller med en lämplig felkod om ingen task med det id:t finns.
  *
  * Skriv din kod här nedanför: ** */
+app.get('/tasks/:id', (req, res) => {
+  for (const task of tasks) {
+    if (task.id === req.params.id) {
+      return res.json(task);
+    }
+  }
+
+  res.sendStatus(404);
+});
